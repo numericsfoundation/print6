@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Printed 6 Animation</title>
+<style>
+body{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;background:#fff;font-family:Arial;}
+.stage{width:1800px;height:1000px;border:1px solid #ccc;}
+svg{width:100%;height:100%;}
+button{font-size:28px;padding:16px 32px;margin:10px;}
+.trace,.final{fill:none;stroke:#111;stroke-width:36;stroke-linecap:round;stroke-linejoin:round;}
+.final{opacity:0;}
+</style>
+</head>
+<body>
+
+<div class="stage">
+<svg viewBox="0 0 1800 1000">
+<path id="trace" class="trace"></path>
+<path id="final" class="final"></path>
+</svg>
+</div>
+
+<div>
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+</div>
+
+<script>
+const trace=document.getElementById("trace");
+const final=document.getElementById("final");
+
+let running=false;
+let raf;
+let index=0;
+let startTime=null;
+
+const shapes=[
+"M1060 240 C980 220 880 240 800 320 C720 400 700 520 720 640 C740 760 840 840 960 840 C1080 840 1160 760 1160 650 C1160 540 1080 470 980 470 C880 470 800 530 770 620",
+"M1000 260 C930 250 880 280 830 330 C760 390 740 480 750 600 C760 710 830 800 940 800 C1040 800 1100 740 1100 660 C1100 580 1040 520 960 520 C890 520 820 560 800 620",
+"M1000 200 C940 200 880 260 840 340 C800 420 780 520 800 640 C820 760 880 820 960 820 C1040 820 1100 760 1100 680 C1100 600 1040 540 960 540 C900 540 840 580 820 640",
+"M1100 260 C1000 220 880 240 780 340 C700 420 680 520 720 650 C760 780 860 860 1000 840 C1140 820 1220 740 1200 640 C1180 540 1080 480 960 500 C860 520 780 580 760 660"
+];
+
+function apply(){
+ trace.setAttribute("d",shapes[index]);
+ final.setAttribute("d",shapes[index]);
+ const L=trace.getTotalLength();
+ trace.style.strokeDasharray=L;
+ trace.style.strokeDashoffset=L;
+ trace.style.opacity=1;
+ final.style.opacity=0;
+}
+
+function loop(t){
+ if(!running)return;
+ if(!startTime){startTime=t;apply();}
+ let e=t-startTime;
+ let L=trace.getTotalLength();
+
+ if(e<4500){
+  trace.style.strokeDashoffset=L*(1-e/4500);
+ }
+ else if(e<5200){
+  let p=(e-4500)/700;
+  trace.style.opacity=1-p;
+  final.style.opacity=p;
+ }
+ else if(e<6500){
+  trace.style.opacity=0;
+  final.style.opacity=1;
+ }
+ else{
+  index=(index+1)%shapes.length;
+  startTime=t;
+  apply();
+ }
+
+ raf=requestAnimationFrame(loop);
+}
+
+function start(){if(!running){running=true;raf=requestAnimationFrame(loop);}}
+function pause(){running=false;cancelAnimationFrame(raf);startTime=null;}
+
+apply();
+</script>
+
+</body>
+</html>
